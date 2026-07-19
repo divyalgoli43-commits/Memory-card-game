@@ -37,6 +37,14 @@ document.getElementById('backToNormalModeBtn').addEventListener('click', () => {
 // 🎬 INITIALIZATION BOOT
 // ==========================================
 function getDifficultySettings() {
+    // Friends Mode always uses 4x4 (8 pairs)
+    if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
+        return {
+            pairs: 8,
+            columns: 4
+        };
+    }
+    
     const difficulty = localStorage.getItem('mcg_difficulty') || 'medium';
     return {
         pairs: DIFFICULTY_PAIRS[difficulty] || 8,

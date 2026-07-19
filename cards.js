@@ -22,9 +22,9 @@ const DIFFICULTY_COLUMNS = {
 function generateAndShuffleDeck(pairCount = 4) {
     let baseSymbols;
 
-    // Check if Friends Mode is active
+    // Check if Friends Mode is active - always 8 pairs for 4x4 grid
     if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
-        baseSymbols = getFriendsDeck().slice(0, pairCount);
+        baseSymbols = getFriendsDeck(); // Always all 4 friends (8 pairs)
     } else {
         // 1. Pick the symbols we need for this difficulty
         baseSymbols = SYMBOL_POOL.slice(0, pairCount);
