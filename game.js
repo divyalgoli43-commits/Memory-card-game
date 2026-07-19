@@ -9,10 +9,29 @@ const gameMemory = {
     columns: 4,             // Grid columns for the current difficulty
     isBoardLocked: false,   // Prevents rapid clicking during a mismatch penalty
     secondsElapsed: 0,      // Total seconds passed on the clock
-    timerInterval: null     // Holds the active timer ID
+    timerInterval: null,    // Holds the active timer ID
+    friendsMode: false      // Is Friends Mode active?
 };
 
 const boardEl = document.getElementById('board');
+
+// ==========================================
+// 👥 FRIENDS MODE DETECTION
+// ==========================================
+function detectFriendsModeOnLoad() {
+    if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
+        gameMemory.friendsMode = true;
+        document.getElementById('friendsModeBadge').style.display = 'block';
+        document.getElementById('backToNormalModeBtn').style.display = 'inline-block';
+    }
+}
+
+// Set up back to normal mode button
+document.getElementById('backToNormalModeBtn').addEventListener('click', () => {
+    if (typeof deactivateFriendsMode !== 'undefined') {
+        deactivateFriendsMode();
+    }
+});
 
 // ==========================================
 // 🎬 INITIALIZATION BOOT
@@ -60,9 +79,19 @@ function renderBoard() {
         const slot = document.createElement('div');
         slot.className = 'card-slot';
         slot.dataset.id = card.id;
+        
+        // Check if the value is an image path (Friends Mode) or emoji (Normal Mode)
+        const isImagePath = typeof card.value === 'string' && card.value.includes('/');
+        let frontContent;
+        if (isImagePath) {
+            frontContent = `<img src="${card.value}" alt="Friend card" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+        } else {
+            frontContent = `<div>${card.value}</div>`;
+        }
+        
         slot.innerHTML = `
             <div class="card-face card-back">❓</div>
-            <div class="card-face card-front">${card.value}</div>
+            <div class="card-face card-front">${frontContent}</div>
         `;
         slot.addEventListener('click', () => playerClicksCard(card.id));
         boardEl.appendChild(slot);
@@ -210,6 +239,9 @@ document.getElementById('playAgainBtn').addEventListener('click', () => {
     closeModal('resultModal');
     startNewGame();
 });
+
+// Detect Friends Mode and show badge/button if active
+detectFriendsModeOnLoad();
 
 // Boot the game once the player's name is confirmed
 ensurePlayerName();

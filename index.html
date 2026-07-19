@@ -47,6 +47,10 @@
                         <span class="btn-icon">⚙️</span>
                         <span>Settings</span>
                     </a>
+                    <button class="btn btn-secondary" id="friendsModeBtn">
+                        <span class="btn-icon">👥</span>
+                        <span>Friends Mode</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -137,7 +141,66 @@
         </div>
     </footer>
 
+    <!-- Password Modal for Friends Mode -->
+    <div class="modal-overlay" id="passwordModalOverlay"></div>
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <h2>🔐 Friends Mode</h2>
+            <p>Enter the password to access Friends Mode.</p>
+            <input type="password" id="passwordInput" placeholder="Enter password" maxlength="50">
+            <div id="passwordError" class="error-message" style="display: none; color: red; margin-top: 10px; text-align: center;">Incorrect password. Please try again.</div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-primary" id="verifyPasswordBtn" style="flex: 1;">Verify</button>
+                <button class="btn btn-secondary" id="cancelPasswordBtn" style="flex: 1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/storage.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/password.js"></script>
+    <script src="js/friendsMode.js"></script>
+    <script>
+        // Friends Mode button handler
+        document.getElementById('friendsModeBtn').addEventListener('click', () => {
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('passwordModalOverlay').classList.add('active');
+            document.getElementById('passwordInput').focus();
+            document.getElementById('passwordError').style.display = 'none';
+        });
+
+        // Password verification
+        function handlePasswordVerification() {
+            const inputPassword = document.getElementById('passwordInput').value.trim();
+            if (verifyPassword(inputPassword)) {
+                activateFriendsMode();
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        document.getElementById('verifyPasswordBtn').addEventListener('click', handlePasswordVerification);
+        document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handlePasswordVerification();
+        });
+
+        // Cancel button
+        document.getElementById('cancelPasswordBtn').addEventListener('click', () => {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('passwordModalOverlay').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        });
+
+        // Close modal on overlay click
+        document.getElementById('passwordModalOverlay').addEventListener('click', () => {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('passwordModalOverlay').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        });
+    </script>
 </body>
 </html>

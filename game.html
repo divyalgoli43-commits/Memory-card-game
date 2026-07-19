@@ -12,8 +12,15 @@
 
     <div class="game-wrapper">
         <div class="game-header">
-            <h1>🧠 Memory Match Challenge</h1>
-            <p>Find all the matching pairs as fast as you can!</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                <div>
+                    <h1>🧠 Memory Match Challenge</h1>
+                    <p>Find all the matching pairs as fast as you can!</p>
+                </div>
+                <div id="friendsModeBadge" style="display: none; background: #FF6B6B; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; white-space: nowrap;">
+                    👥 Friends Mode
+                </div>
+            </div>
         </div>
 
         <div class="stats-container">
@@ -26,6 +33,7 @@
             <button class="btn btn-primary" id="newGameBtn">🔄 New Game</button>
             <button class="btn btn-secondary" id="viewLeaderboardBtn">🏆 Leaderboard</button>
             <a href="index.html" class="btn btn-secondary">🏠 Home</a>
+            <button class="btn btn-secondary" id="backToNormalModeBtn" style="display: none; background: #FF6B6B;">↩️ Back to Normal Mode</button>
         </div>
 
         <!-- Cards are generated here by game.js -->
@@ -67,6 +75,7 @@
     <script src="js/storage.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/timer.js"></script>
+    <script src="js/friendsMode.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/score.js"></script>
     <script src="js/game.js"></script>
