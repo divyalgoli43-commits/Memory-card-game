@@ -217,6 +217,9 @@ function closeModal(id) {
 function ensurePlayerName() {
     const existingName = getPlayerName();
     if (existingName) {
+        // Ensure result modal is closed before starting
+        closeModal('resultModal');
+        closeModal('nameModal');
         startNewGame();
         return;
     }
