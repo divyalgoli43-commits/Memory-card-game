@@ -9,15 +9,42 @@ const gameMemory = {
     columns: 4,             // Grid columns for the current difficulty
     isBoardLocked: false,   // Prevents rapid clicking during a mismatch penalty
     secondsElapsed: 0,      // Total seconds passed on the clock
-    timerInterval: null     // Holds the active timer ID
+    timerInterval: null,    // Holds the active timer ID
+    friendsMode: false      // Is Friends Mode active?
 };
 
 const boardEl = document.getElementById('board');
 
 // ==========================================
+// 👥 FRIENDS MODE DETECTION
+// ==========================================
+function detectFriendsModeOnLoad() {
+    if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
+        gameMemory.friendsMode = true;
+        document.getElementById('friendsModeBadge').style.display = 'block';
+        document.getElementById('backToNormalModeBtn').style.display = 'inline-block';
+    }
+}
+
+// Set up back to normal mode button
+document.getElementById('backToNormalModeBtn').addEventListener('click', () => {
+    if (typeof deactivateFriendsMode !== 'undefined') {
+        deactivateFriendsMode();
+    }
+});
+
+// ==========================================
 // 🎬 INITIALIZATION BOOT
 // ==========================================
 function getDifficultySettings() {
+    // Friends Mode always uses 4x4 (8 pairs)
+    if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
+        return {
+            pairs: 8,
+            columns: 4
+        };
+    }
+    
     const difficulty = localStorage.getItem('mcg_difficulty') || 'medium';
     return {
         pairs: DIFFICULTY_PAIRS[difficulty] || 8,
@@ -60,9 +87,19 @@ function renderBoard() {
         const slot = document.createElement('div');
         slot.className = 'card-slot';
         slot.dataset.id = card.id;
+        
+        // Check if the value is an image path (Friends Mode) or emoji (Normal Mode)
+        const isImagePath = typeof card.value === 'string' && card.value.includes('/');
+        let frontContent;
+        if (isImagePath) {
+            frontContent = `<img src="${card.value}" alt="Friend card" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+        } else {
+            frontContent = `<div>${card.value}</div>`;
+        }
+        
         slot.innerHTML = `
             <div class="card-face card-back">❓</div>
-            <div class="card-face card-front">${card.value}</div>
+            <div class="card-face card-front">${frontContent}</div>
         `;
         slot.addEventListener('click', () => playerClicksCard(card.id));
         boardEl.appendChild(slot);
@@ -160,20 +197,29 @@ function handleGameWon() {
 // 🙋 PLAYER NAME HANDLING
 // ==========================================
 const gameModalOverlay = document.getElementById('gameModalOverlay');
+let activeModals = new Set();
 
 function openModal(id) {
     document.getElementById(id).classList.add('active');
+    activeModals.add(id);
     gameModalOverlay.classList.add('active');
 }
 
 function closeModal(id) {
     document.getElementById(id).classList.remove('active');
-    gameModalOverlay.classList.remove('active');
+    activeModals.delete(id);
+    // Only hide overlay if no modals are open
+    if (activeModals.size === 0) {
+        gameModalOverlay.classList.remove('active');
+    }
 }
 
 function ensurePlayerName() {
     const existingName = getPlayerName();
     if (existingName) {
+        // Ensure result modal is closed before starting
+        closeModal('resultModal');
+        closeModal('nameModal');
         startNewGame();
         return;
     }
@@ -210,6 +256,9 @@ document.getElementById('playAgainBtn').addEventListener('click', () => {
     closeModal('resultModal');
     startNewGame();
 });
+
+// Detect Friends Mode and show badge/button if active
+detectFriendsModeOnLoad();
 
 // Boot the game once the player's name is confirmed
 ensurePlayerName();

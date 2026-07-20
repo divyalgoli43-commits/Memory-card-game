@@ -20,8 +20,15 @@ const DIFFICULTY_COLUMNS = {
 };
 
 function generateAndShuffleDeck(pairCount = 4) {
-    // 1. Pick the symbols we need for this difficulty
-    const baseSymbols = SYMBOL_POOL.slice(0, pairCount);
+    let baseSymbols;
+
+    // Check if Friends Mode is active - always 8 pairs for 4x4 grid
+    if (typeof isFriendsModeActive !== 'undefined' && isFriendsModeActive()) {
+        baseSymbols = getFriendsDeck(); // Always all 4 friends (8 pairs)
+    } else {
+        // 1. Pick the symbols we need for this difficulty
+        baseSymbols = SYMBOL_POOL.slice(0, pairCount);
+    }
 
     // 2. Duplicate them so every symbol has a matching pair
     let fullDeck = [...baseSymbols, ...baseSymbols];
@@ -36,7 +43,7 @@ function generateAndShuffleDeck(pairCount = 4) {
     return fullDeck.map((symbol, index) => {
         return {
             id: index,         // Unique number identifier
-            value: symbol,     // The item (e.g., '🍎')
+            value: symbol,     // The item (e.g., '🍎' or image path)
             isFlipped: false,  // Is it face up?
             isMatched: false   // Is it solved?
         };
