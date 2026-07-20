@@ -197,15 +197,21 @@ function handleGameWon() {
 // 🙋 PLAYER NAME HANDLING
 // ==========================================
 const gameModalOverlay = document.getElementById('gameModalOverlay');
+let activeModals = new Set();
 
 function openModal(id) {
     document.getElementById(id).classList.add('active');
+    activeModals.add(id);
     gameModalOverlay.classList.add('active');
 }
 
 function closeModal(id) {
     document.getElementById(id).classList.remove('active');
-    gameModalOverlay.classList.remove('active');
+    activeModals.delete(id);
+    // Only hide overlay if no modals are open
+    if (activeModals.size === 0) {
+        gameModalOverlay.classList.remove('active');
+    }
 }
 
 function ensurePlayerName() {

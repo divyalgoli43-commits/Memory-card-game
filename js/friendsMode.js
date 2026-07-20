@@ -21,10 +21,10 @@ function deactivateFriendsMode() {
 function getFriendsDeck() {
     // 4 friends for 4x4 grid (8 pairs)
     const friendsPool = [
-        'assets/cards/friends/friend1.jpg',
-        'assets/cards/friends/friend2.jpg',
-        'assets/cards/friends/friend3.jpg',
-        'assets/cards/friends/friend4.jpg'
+        './assets/cards/friends/friend1.jpg',
+        './assets/cards/friends/friend2.jpg',
+        './assets/cards/friends/friend3.jpg',
+        './assets/cards/friends/friend4.jpg'
     ];
 
     return friendsPool;
